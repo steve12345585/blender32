@@ -72,8 +72,8 @@ void VKDiscardPool::discard_resources(
                                &entry) {
                          return entry.second.first == discardable_resource.handle;
                        }) == images_.end());
-      for (const std::variant<VkImageView, VkBufferView> &view : discardable_resource.views) {
-        image_views_.append_timeline(timeline, std::get<VkImageView>(view));
+      for (const render_graph::VKViewHandle &view : discardable_resource.views) {
+        image_views_.append_timeline(timeline, render_graph::vk_view_from_u64<VkImageView>(view.handle));
       }
       images_.append_timeline(
           timeline, std::pair(discardable_resource.handle, discardable_resource.allocation));
@@ -87,8 +87,8 @@ void VKDiscardPool::discard_resources(
                                &entry) {
                          return entry.second.first == discardable_resource.handle;
                        }) == buffers_.end());
-      for (const std::variant<VkImageView, VkBufferView> &view : discardable_resource.views) {
-        buffer_views_.append_timeline(timeline, std::get<VkBufferView>(view));
+      for (const render_graph::VKViewHandle &view : discardable_resource.views) {
+        buffer_views_.append_timeline(timeline, render_graph::vk_view_from_u64<VkBufferView>(view.handle));
       }
       buffers_.append_timeline(
           timeline, std::pair(discardable_resource.handle, discardable_resource.allocation));
@@ -137,11 +137,9 @@ void VKDiscardPool::destroy_discarded_resources(VKDevice &device, TimelineValue 
 
   swapchain_images_.remove_old(current_timeline, [&](ResourceHandle image_handle) {
     /* Destroy the image's registered views before unregistering it. */
-    for (const std::variant<VkImageView, VkBufferView> &view :
-         device.resources.take_views(image_handle))
-    {
+    for (const render_graph::VKViewHandle &view : device.resources.take_views(image_handle)) {
       device.functions.vkDestroyImageView(
-          device.vk_handle(), std::get<VkImageView>(view), nullptr);
+          device.vk_handle(), render_graph::vk_view_from_u64<VkImageView>(view.handle), nullptr);
     }
     device.resources.remove_swapchain_image(image_handle);
   });

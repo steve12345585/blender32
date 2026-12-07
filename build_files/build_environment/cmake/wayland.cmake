@@ -42,4 +42,8 @@ add_dependencies(
 harvest(external_wayland wayland/bin wayland/bin "wayland-scanner")
 harvest(external_wayland wayland/include wayland/include "*.h")
 # Only needed for running the WESTON compositor.
-harvest(external_wayland wayland/lib64 wayland/lib64 "*")
+if(BLENDER_PLATFORM_ILP32)
+  harvest(external_wayland wayland/lib wayland/lib "*")
+else()
+  harvest(external_wayland wayland/lib64 wayland/lib64 "*")
+endif()

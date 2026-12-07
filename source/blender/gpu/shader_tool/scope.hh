@@ -53,11 +53,13 @@ struct Scope {
 
   bool is_valid() const
   {
-    return index_ < parser_->scope_types.size();
+    /* Compare as signed 64-bit: on 32-bit platforms size_t is unsigned 32-bit which
+     * is promoted to int64_t, making negative indices compare less than the size. */
+    return index_ >= 0 && index_ < int64_t(parser_->scope_types.size());
   }
   bool is_invalid() const
   {
-    return index_ >= parser_->scope_types.size();
+    return !is_valid();
   }
 
   Token operator[](int i)

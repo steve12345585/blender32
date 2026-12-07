@@ -60,9 +60,13 @@ if(UNIX)
   if(NOT (APPLE AND BLENDER_PLATFORM_ARM))
     set(GMP_OPTIONS ${GMP_OPTIONS} --with-pic)
   endif()
-  if(NOT (APPLE OR BLENDER_PLATFORM_ARM))
+  if(NOT (APPLE OR BLENDER_PLATFORM_ARM OR BLENDER_PLATFORM_ILP32))
     set(GMP_OPTIONS ${GMP_OPTIONS} --enable-fat)
   endif()
+endif()
+
+if(BLENDER_PLATFORM_ILP32)
+  set(GMP_OPTIONS ${GMP_OPTIONS} --build=i686-pc-linux-gnu ABI=32)
 endif()
 
 # Boolean crashes with Arm assembly, see #103423.

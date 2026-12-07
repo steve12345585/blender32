@@ -34,6 +34,10 @@ else()
   set(X265_PATCH_COMMAND "")
 endif()
 
+if(BLENDER_PLATFORM_ILP32)
+  set(X265_COMMON_ARGS -DENABLE_ASSEMBLY=OFF)
+endif()
+
 # 12 bit build flags
 set(X265_12_EXTRA_ARGS
   -DHIGH_BIT_DEPTH=ON

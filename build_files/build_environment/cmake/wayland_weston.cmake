@@ -4,7 +4,7 @@
 
 set(WAYLAND_WESTON_CONFIGURE_ENV ${CONFIGURE_ENV})
 set(WAYLAND_WESTON_PKG_ENV "PKG_CONFIG_PATH=\
-${LIBDIR}/wayland/lib64/pkgconfig:\
+${LIBDIR}/wayland//pkgconfig:\
 ${LIBDIR}/wayland-protocols/share/pkgconfig:\
 $PKG_CONFIG_PATH"
 )

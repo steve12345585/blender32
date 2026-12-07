@@ -80,6 +80,14 @@ find_package_handle_standard_args(FFmpeg DEFAULT_MSG
 if(FFMPEG_FOUND)
   set(FFMPEG_LIBRARIES ${_ffmpeg_LIBRARIES})
   set(FFMPEG_INCLUDE_DIRS ${_ffmpeg_INCLUDE_DIR})
+  # Static ffmpeg built with libdrm hwaccel support needs libdrm on the
+  # link line; upstream precompiled deps bundle it differently.
+  find_library(_ffmpeg_DRM_LIBRARY NAMES drm)
+  if(_ffmpeg_DRM_LIBRARY)
+    list(APPEND FFMPEG_LIBRARIES ${_ffmpeg_DRM_LIBRARY})
+  endif()
+  unset(_ffmpeg_DRM_LIBRARY CACHE)
+
 endif()
 
 mark_as_advanced(

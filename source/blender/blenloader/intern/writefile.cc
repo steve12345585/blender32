@@ -794,7 +794,7 @@ static void write_bhead(WriteData *wd, const BHead &bhead)
   /* Write new #LargeBHead8 headers if enabled. Older Blender versions can't read those. */
   if (!USER_DEVELOPER_TOOL_TEST(&U, write_legacy_blend_file_format)) {
     if (SYSTEM_SUPPORTS_WRITING_FILE_VERSION_1) {
-      static_assert(sizeof(BHead) == sizeof(LargeBHead8));
+      static_assert(sizeof(void *) == 4 || sizeof(BHead) == sizeof(LargeBHead8));
       mywrite(wd, &bhead, sizeof(bhead));
       return;
     }

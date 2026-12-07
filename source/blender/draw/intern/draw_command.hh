@@ -746,7 +746,7 @@ class DrawMultiBuf {
         group.back_facing_counter = 0;
         group.desc.vertex_len = vertex_len;
         group.desc.vertex_first = vertex_first;
-        group.desc.batch = batch;
+        group.desc.batch_ptr = reinterpret_cast<uint64_t>(batch);
         group.desc.expand_prim_type = expanded_prim_type;
         group.desc.expand_prim_len = expanded_prim_len;
         BLI_assert_msg(expanded_prim_len < (1 << 3),

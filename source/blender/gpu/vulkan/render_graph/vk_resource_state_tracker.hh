@@ -89,6 +89,37 @@ struct VKResourceBarrierState {
  * images. Each resource can have multiple versions; every time a resource is changed (written to)
  * a new version is tracked.
  */
+/**
+ * View handle stored in a platform independent way.
+ *
+ * On LP64 non-dispatchable vulkan handles are distinct pointer types, but on
+ * ILP32 they are all uint64_t, so std::variant<VkImageView, VkBufferView>
+ * collapses to duplicate types. Store the handle as uint64_t with a tag.
+ */
+struct VKViewHandle {
+  uint64_t handle = 0;
+  bool is_buffer_view = false;
+};
+
+inline uint64_t vk_view_to_u64(uint64_t h)
+{
+  return h;
+}
+template<typename T> inline uint64_t vk_view_to_u64(T *h)
+{
+  return reinterpret_cast<uint64_t>(h);
+}
+template<typename T> inline T vk_view_from_u64(uint64_t v)
+{
+  if constexpr (std::is_pointer_v<T>) {
+    return reinterpret_cast<T>(v);
+  }
+  else {
+    return static_cast<T>(v);
+  }
+}
+
+
 class VKResourceStateTracker {
   /* When a command buffer is reset the resources are re-synced.
    * During the syncing the command builder attributes are resized to reduce reallocations. */
@@ -133,7 +164,7 @@ class VKResourceStateTracker {
     /**
      * Views registered on this resource (image views for images, buffer views for buffers).
      */
-    Vector<std::variant<VkImageView, VkBufferView>> views;
+    Vector<VKViewHandle> views;
 
 #ifndef NDEBUG
     std::string name;
@@ -232,7 +263,10 @@ class VKResourceStateTracker {
   {
     std::scoped_lock lock(mutex);
     Resource &resource = get_resource(resource_handle);
-    resource.views.append(vk_view);
+    VKViewHandle view;
+    view.handle = vk_view_to_u64(vk_view);
+    view.is_buffer_view = std::is_same_v<VkView, VkBufferView>;
+    resource.views.append(view);
   }
 
   /**
@@ -260,7 +294,7 @@ class VKResourceStateTracker {
       VkImage vk_image;
     };
     /** Views to destroy together with the resource. */
-    Vector<std::variant<VkImageView, VkBufferView>> views;
+    Vector<VKViewHandle> views;
   };
 
   /**
@@ -304,7 +338,7 @@ class VKResourceStateTracker {
    * Take ownership of the views registered on a resource; the caller must destroy them.
    * Only valid while the resource is still registered.
    */
-  Vector<std::variant<VkImageView, VkBufferView>> take_views(ResourceHandle resource_handle)
+  Vector<VKViewHandle> take_views(ResourceHandle resource_handle)
   {
     std::scoped_lock lock(mutex);
     return std::move(get_resource(resource_handle).views);

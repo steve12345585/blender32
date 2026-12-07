@@ -70,6 +70,11 @@ template<typename HandleType> struct VKResourceWithHandle {
   ResourceHandle resource_handle = 0;
   HandleType vk_handle = VK_NULL_HANDLE;
 
+  /* On ILP32 uint64_t is the same type as non-dispatchable vulkan handles,
+   * so the two conversion operators would collide. In that case HandleType
+   * conversion wins and ResourceHandle must be accessed explicitly. */
+  template<typename T = HandleType,
+           typename std::enable_if_t<!std::is_same_v<T, ResourceHandle>, int> = 0>
   operator ResourceHandle() const
   {
     return resource_handle;

@@ -236,7 +236,13 @@ static void image_foreach_cache(ID *id,
   }
 
   /* Ensure we don't collide with the identifiers used above. */
+#if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4
+  /* ILP32: cannot shift past the 32-bit hash range; collisions with the name
+   * hashes above are improbable but no longer impossible. */
+  constexpr size_t runtime_base_id = size_t(1) << 31u;
+#else
   constexpr size_t runtime_base_id = size_t(1) << 32u;
+#endif
 
   key.identifier = runtime_base_id + offsetof(bke::ImageRuntime, cache);
   function_callback(id, &key, reinterpret_cast<void **>(&image->runtime->cache), 0, user_data);

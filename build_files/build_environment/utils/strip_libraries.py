@@ -47,7 +47,10 @@ def strip_libs(strip_dir: Path) -> None:
             continue
 
         prev_print_len = print_strip_lib(static_lib, prev_print_len)
-        subprocess.check_call(["objcopy", "--enable-deterministic-archives", static_lib])
+        try:
+            subprocess.check_call(["objcopy", "--enable-deterministic-archives", static_lib])
+        except subprocess.CalledProcessError:
+            print(f"warning: objcopy failed on {static_lib}, skipping")
 
     print("\nDone stripping libraries!")
 

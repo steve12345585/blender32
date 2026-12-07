@@ -513,10 +513,8 @@ void VKContext::swap_buffer_draw_handler(const GHOST_VulkanSwapChainData &swap_c
   if (wait_for_submission) {
     /* The image is removed directly, but its views are still referenced by the submitted
      * commands; discard them timeline-safely. */
-    for (const std::variant<VkImageView, VkBufferView> &view :
-         device.resources.take_views(resource_handle))
-    {
-      discard_pool.discard_image_view(std::get<VkImageView>(view));
+    for (const render_graph::VKViewHandle &view : device.resources.take_views(resource_handle)) {
+      discard_pool.discard_image_view(render_graph::vk_view_from_u64<VkImageView>(view.handle));
     }
     device.resources.remove_swapchain_image(resource_handle);
   }

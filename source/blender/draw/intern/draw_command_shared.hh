@@ -71,8 +71,11 @@ struct [[host_shared]] DrawGroup {
     uint32_t expand_prim_len : 3;
     uint32_t vertex_len : 25;
 
-    /** Needed to create the correct draw call. */
-    Batch *batch;
+    /* Needed to create the correct draw call.
+     * Stored as uint64_t (instead of a pointer) so that the CPU region keeps an
+     * identical 24 byte layout on both 32 bit and 64 bit builds, matching the
+     * GPU-side reserved area. Access with reinterpret_cast. */
+    uint64_t batch_ptr;
     uint64_t _cpu_pad0;
   } desc;
 #else

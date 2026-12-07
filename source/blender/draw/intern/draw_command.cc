@@ -238,7 +238,7 @@ void DrawMulti::execute(RecordingState &state) const
     const DrawGroup &group = groups[group_index];
 
     if (group.vertex_len > 0) {
-      gpu::Batch *batch = group.desc.batch->gpu_batch();
+      gpu::Batch *batch = reinterpret_cast<Batch *>(group.desc.batch_ptr)->gpu_batch();
 
       if (GPUPrimType(group.desc.expand_prim_type) != GPU_PRIM_NONE) {
         /* Bind original batch as resource and use a procedural batch to issue the draw-call. */
@@ -829,7 +829,7 @@ void DrawMultiBuf::generate_commands(Vector<Header, 0> & /*headers*/,
 
     int batch_vert_len, batch_vert_first, batch_base_index, batch_inst_len;
     /* Now that GPUBatches are guaranteed to be finished, extract their parameters. */
-    gpu::Batch *batch = group.desc.batch->gpu_batch();
+    gpu::Batch *batch = reinterpret_cast<Batch *>(group.desc.batch_ptr)->gpu_batch();
     GPU_batch_draw_parameter_get(
         batch, &batch_vert_len, &batch_vert_first, &batch_base_index, &batch_inst_len);
 
