@@ -76,8 +76,27 @@ trademarks of the Blender Foundation — this is an independent port,
 not an official Blender Foundation release. Upstream project:
 https://www.blender.org — development: https://projects.blender.org
 
+Binary packages
+---------------
+
+The release publishes the compiled build in two forms. We did not need
+to do it both ways — we did it anyway, so that anyone forking or
+rebuilding can work however suits them:
+
+- blender32_5.4.0~alpha1_i386.deb — self-contained: Blender plus every
+  bundled library, Python and datafiles in /opt/blender32. Install and
+  run; nothing else required.
+- blender32-deps-<name>_..._i386.deb — every dependency as its own
+  package (headers + libraries under /opt/blender32/deps/), for anyone
+  who wants to fork the build, swap components, or reuse the i386
+  dependency stack for other software.
+
 Support this port
 -----------------
 
-If the 32-bit port is useful to you:
+Frankly, we receive very little in donations towards the work we do.
+We publish all of this regardless — the port, the packaging, the
+dependency builds — because we have to hope the community will help us
+continue to develop for upstream. If the 32-bit port is useful to you,
+please consider supporting it:
 https://www.paypal.com/donate/?hosted_button_id=U9J63JBQHJSSA
